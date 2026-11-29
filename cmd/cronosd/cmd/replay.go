@@ -75,7 +75,7 @@ func RunReplayWorker(home, socket string, stdin io.Reader, stderr io.Writer) err
 	if !catchUpEnabled {
 		catchUp = nil
 	}
-	w := &replayWorker{db: sharedDB{db}, catchUp: catchUp, scratch: scratch, slots: make(chan struct{}, workers), log: stderr}
+	w := &replayWorker{db: &sharedDB{DB: db}, catchUp: catchUp, scratch: scratch, slots: make(chan struct{}, workers), log: stderr}
 	var wg sync.WaitGroup
 	defer wg.Wait()
 	for {
@@ -101,11 +101,6 @@ type replayWorker struct {
 	log     io.Writer
 	logMu   sync.Mutex
 }
-
-// sharedDB keeps the handle open when a per-request app is discarded.
-type sharedDB struct{ dbm.DB }
-
-func (sharedDB) Close() error { return nil }
 
 func (w *replayWorker) serve(conn net.Conn) {
 	var req replay.Request
