@@ -35,7 +35,7 @@ RUN apt-get update \
     && apt-get install -y libsnappy1v5 libgflags2.2 zlib1g libbz2-1.0 liblz4-1 libzstd1 libjemalloc2 ca-certificates curl jq \
     && rm -rf /var/lib/apt/lists/*
 
-# glibc malloc keeps freed RocksDB memory in per-thread arenas, so RSS keeps growing.
+# Serve RocksDB's C allocations from jemalloc instead of glibc malloc.
 ENV LD_PRELOAD=libjemalloc.so.2
 
 # RocksDB shared objects from the builder
